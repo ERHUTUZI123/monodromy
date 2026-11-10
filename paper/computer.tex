@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,algorithm,algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.markings}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\fancypagestyle{draftfirst}{%
+ \fancyhf{}
+ \renewcommand{\headrulewidth}{0pt}
+ \fancyfoot[L]{\small Draft --- 4 November 2026}
+ \fancyfoot[C]{\thepage}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+\theoremstyle{plain}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{theorem}[definition]{Theorem}
+\floatname{algorithm}{Operation}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Log}{\operatorname{Log}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\state}[3]{s(#1,#2,#3)}
+\newcommand{\lean}[1]{\mbox{\texttt{\detokenize{#1}}}}
+\hypersetup{pdftitle={A Monodromy Computer by Path Lifting},
+ pdfauthor={Xiaoyang Liu}}
+\title{A Model of Computation Based on Path Lifting in Covering Spaces}
+\author{Xiaoyang Liu\\[2pt]
+ \small University of Waterloo \quad
+ \href{mailto:x98liu@uwaterloo.ca}{x98liu@uwaterloo.ca}}
+\date{}
+\begin{document}
+\maketitle
+\section{Introduction}
+I use a topological technique called path lifting to construct a turning-complete computer.
+To understand this turing-complete computer, I will firstly reveal how we implement
+the following operation:
+\begin{algorithm}[htbp]
+\caption{Conditional Increment}
+\begin{algorithmic}[1]
+\If{$k = 0$}
+    \State $m \gets m + 1$
+\Else
+    \State $m \gets m$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+Define the two-level exponential covering:
+\[ e^w = b, \qquad e^u = w \]
+
+Choose a closed path in the base space:
+\[
+b(t)=\exp(e^{2\pi it}),\qquad t\in[0,1]
+\]
+
+Since the exponential function is $2\pi i$-periodic
+
+\[
+w_k(t)=e^{2\pi it}+2\pi ik,\qquad t\in[0,1],\quad k\in \Z
+\]
+
+Let $u_{k,m}:[0,1]\to\C$ be the unique continuous lift
+of $w_k$ through the exponential map satisfying
+\[
+u_{k,m}(0)=\Log(1+2\pi ik)+2\pi im,
+\qquad k,m\in\Z,
+\]
+where $\Log$ denotes the principal logarithm.
+Thus,
+\[
+\exp(u_{k,m}(t))=w_k(t).
+\]
+
+Suppose $k=0$. The first-level path is
+\[
+w_0(t)=e^{2\pi it},\qquad t\in[0,1].
+\]
+It starts at $1$, travels once counterclockwise around
+the origin, and returns to $1$.
+
+Since $w_0(0)=w_0(1)=1$, we have
+\[
+\exp(u_{0,m}(0))=\exp(u_{0,m}(1))=1.
+\]
+Therefore,
+\[
+u_{0,m}(0),\;u_{0,m}(1)
+\in \{2\pi in:n\in\Z\}.
+\]
+
+We read $m$ at $t=0$ and again at $t=1$, using
+\[
+m_{\mathrm{before}}=\frac{u_{0,m}(0)}{2\pi i},
+\qquad
+m_{\mathrm{after}}=\frac{u_{0,m}(1)}{2\pi i}.
+\]
+One operation is one complete traversal of the loop.
+
+Starting from $u_{0,0}(0)=0$, the unique continuous path
+satisfying $\exp(u_{0,0}(t))=w_0(t)$ is
+\[
+u_{0,0}(t)=2\pi it.
+\]
+since $\exp(u(t))=w_0(t)$.
+During the operation, $u(t)$ moves continuously up the
+imaginary axis. At the endpoint,
+\[
+w_0(1)=w_0(0)=1,
+\qquad
+u(1)=2\pi i.
+\]
+Thus, the returned second-level value lies on the branch
+labelled by $m=1$. The completed operation therefore
+updates $m$ from $0$ to $1$.
+\begin{figure}[!ht]
+\centering
+% Left: w_0
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=1.2, >=Stealth]
+  \draw[->] (-1.4,0) -- (1.6,0)
+    node[right] {$\operatorname{Re}w$};
+  \draw[->] (0,-1.4) -- (0,1.5)
+    node[above] {$\operatorname{Im}w$};
+
+  \draw[
+    thick,
+    postaction={decorate},
+    decoration={
+      markings,
+      mark=at position 0.125 with {\arrow{Stealth}},
+      mark=at position 0.625 with {\arrow{Stealth}}
+    }
+  ] (1,0) arc[start angle=0, end angle=360, radius=1];
+
+  \node[below left] at (0,0) {$0$};
+  \fill (1,0) circle (0.025);
+  \node[above right] at (1,0) {$1$};
+  \node[below right, yshift=-8pt] at (1,0) {$t=0,1$};
+  \node[above right] at (0,1) {$i$};
+  \node[below left] at (-1,0) {$-1$};
+  \node[below right] at (0,-1) {$-i$};
+\end{tikzpicture}
+
+\smallskip
+{\small $w_0(t)=e^{2\pi it}$}
+\end{minipage}
+\hfill
+\begin{minipage}[b]{0.48\textwidth}
+\centering
+\begin{tikzpicture}[
+  x=1.2cm, y=0.45cm,
+  >=Stealth
+]
+  % Axes intersect at the starting point
+  \draw[->] (-1,0) -- (1.3,0)
+    node[above] {$\operatorname{Re}v$};
+  \draw[->] (0,-1) -- (0,7.8)
+    node[above] {$\operatorname{Im}v$};
+
+  % Lift: from 0 to 2 pi i
+  \draw[
+    very thick,
+    postaction={decorate},
+    decoration={
+      markings,
+      mark=at position 0.55 with {\arrow{Stealth}}
+    }
+  ] (0,0) -- (0,{2*pi});
+
+  % Endpoints
+  \fill (0,0) circle[radius=1.5pt];
+  \fill (0,{2*pi}) circle[radius=1.5pt];
+
+  \node[below left] at (0,0) {$0$};
+  \node[below right, yshift=-4pt] at (0,0) {$t=0$};
+
+  \node[left] at (0,{2*pi}) {$2\pi$};
+  \node[right] at (0,{2*pi}) {$t=1$};
+\end{tikzpicture}
+
+\smallskip
+{\small $v(t)=u_{0,m}(t)-2\pi im=2\pi it$}
+\end{minipage}
+
+\caption{The closed path $w_0(t)=e^{2\pi it}$ (left)
+and its continuous logarithmic lift, shown relative
+to its initial value (right).}
+\label{fig:zero-lifts}
+\end{figure}
+
+More generally, starting on branch $m$ gives the lift
+\[
+u(t)=2\pi i(m+t),
+\]
+whose endpoint is $2\pi i(m+1)$.
+Hence, when $k=0$, one complete traversal realizes
+\[
+m\gets m+1.
+\]
+
+\end{document}
